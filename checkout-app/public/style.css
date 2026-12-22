@@ -67,3 +67,11 @@ header{border-top:4px solid transparent;border-image:linear-gradient(90deg,#d978
 .workspace-panel .seller-product .actions{margin-left:0;width:100%}
 .workspace-panel .section-title button{font-size:15px}
 }
+
+.location-actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.picker-map{position:relative;overflow:hidden;width:100%;height:clamp(240px,42vw,380px);background:#e4ebe7;border:1px solid #cbd5d9;border-radius:12px;touch-action:none;cursor:crosshair;user-select:none}
+.picker-map:focus-visible{outline:2px solid #238471;outline-offset:2px}
+.picker-tiles{position:absolute;inset:0;pointer-events:none}
+.picker-tiles img{position:absolute;width:256px;height:256px;max-width:none;user-select:none}
+.picker-pin{position:absolute;width:20px;height:20px;background:#b74435;border:3px solid white;border-radius:50% 50% 50% 0;transform:translate(-50%,-100%) rotate(-45deg);box-shadow:0 2px 5px #0005;pointer-events:none}
+#location-picker{margin:14px 0}

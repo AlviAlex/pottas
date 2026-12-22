@@ -5,7 +5,41 @@ const addressFields=['name','email','phone','line1','line2','city','postalCode',
 try{
   const draft=JSON.parse(sessionStorage.getItem('checkout-address-draft')||'{}');
   for(const key of addressFields)if(typeof draft[key]==='string')form.elements[key].value=draft[key];
+  if(draft.location&&Number.isFinite(draft.location.lat)&&Math.abs(draft.location.lat)<=90&&Number.isFinite(draft.location.lng)&&Math.abs(draft.location.lng)<=180)
+    locationPoint=draft.location;
 }catch{}
+const locationStatus=document.querySelector('#location-status'),pickerPanel=document.querySelector('#location-picker');
+const chooseLocation=document.querySelector('#choose-location'),confirmLocation=document.querySelector('#confirm-location');
+const clearLocation=document.querySelector('#clear-location');
+let pendingLocation=null;
+const picker=createLocationPicker(document.querySelector('#picker-map'),point=>{
+  pendingLocation=point;confirmLocation.disabled=false;
+});
+function closePicker(){
+  pickerPanel.hidden=true;chooseLocation.setAttribute('aria-expanded','false');
+}
+function showLocationStatus(message){
+  locationStatus.textContent=message;clearLocation.hidden=!locationPoint;
+}
+if(locationPoint)showLocationStatus('Selected location will be shared on submission.');
+chooseLocation.onclick=()=>{
+  if(!pickerPanel.hidden){closePicker();return}
+  pendingLocation=locationPoint;confirmLocation.disabled=!pendingLocation;
+  pickerPanel.hidden=false;chooseLocation.setAttribute('aria-expanded','true');
+  picker.setPoint(locationPoint,Boolean(locationPoint));picker.refresh();
+};
+document.querySelector('#map-zoom-in').onclick=picker.zoomIn;
+document.querySelector('#map-zoom-out').onclick=picker.zoomOut;
+document.querySelector('#cancel-location').onclick=closePicker;
+confirmLocation.onclick=()=>{
+  if(!pendingLocation)return;
+  locationPoint=pendingLocation;closePicker();
+  showLocationStatus('Map location added. It will be shared with the seller on submission.');
+};
+clearLocation.onclick=()=>{
+  locationPoint=null;pendingLocation=null;picker.setPoint(null);closePicker();
+  showLocationStatus('Location cleared.');
+};
 const money=n=>'₹'+n.toFixed(2);
 function indianPhone(value){
   let digits=value.trim().replace(/[\s().-]/g,'');
@@ -41,12 +75,13 @@ document.querySelector('#locate').onclick=()=>{
   if(!navigator.geolocation){status.textContent='Location is unavailable.';return}
   status.textContent='Requesting permission…';
   navigator.geolocation.getCurrentPosition(p=>{
-    locationPoint={lat:p.coords.latitude,lng:p.coords.longitude};status.textContent='Device location added. It will be shared with the seller on submission.';
-  },()=>{locationPoint=null;status.textContent='Location unavailable. You can continue with the address.'},{timeout:15000,maximumAge:0});
+    locationPoint={lat:p.coords.latitude,lng:p.coords.longitude};picker.setPoint(locationPoint,true);closePicker();
+    showLocationStatus('Device location added. It will be shared with the seller on submission.');
+  },()=>{showLocationStatus('Location unavailable. You can continue with the address.')},{timeout:15000,maximumAge:0});
 };
 document.querySelector('#save-address').onclick=()=>{
   const fields=Object.fromEntries(addressFields.map(key=>[key,form.elements[key].value]));
-  try{sessionStorage.setItem('checkout-address-draft',JSON.stringify(fields));location.href='/'}
+  try{sessionStorage.setItem('checkout-address-draft',JSON.stringify({...fields,location:locationPoint}));location.href='/'}
   catch{document.querySelector('#draft-status').textContent='Could not save the address in this browser.'}
 };
 form.onsubmit=async e=>{

@@ -11,9 +11,22 @@
 <label>Postal code <span>Optional</span><input name="postalCode" autocomplete="postal-code" maxlength="20"></label>
 <label>Landmark <span>Optional</span><input name="landmark" maxlength="200"></label>
 <label>Further instructions <span>Optional</span><textarea name="instructions" maxlength="1000" rows="3"></textarea></label>
-<button type="button" class="secondary" id="locate">Use my device location</button><p class="hint">If you choose this, your coordinates are shared with the seller when you submit. Address entry is still required.</p><p id="location-status" role="status"></p>
+<div class="actions location-actions"><button type="button" class="secondary" id="locate">Use my device location</button>
+<button type="button" class="secondary" id="choose-location" aria-expanded="false" aria-controls="location-picker">Choose on map</button>
+<button type="button" class="secondary" id="clear-location" hidden>Clear location</button></div>
+<p class="hint">Your selected coordinates are shared with the seller when you submit. Address entry is still required.</p>
+<div id="location-picker" hidden>
+<p class="hint">Drag the map to move around, then tap your delivery location. Map tiles are loaded from OpenStreetMap.</p>
+<div id="picker-map" class="picker-map" tabindex="0" role="application" aria-label="Delivery location map"></div>
+<div class="actions location-actions"><button type="button" class="secondary" id="map-zoom-in" aria-label="Zoom in">+</button>
+<button type="button" class="secondary" id="map-zoom-out" aria-label="Zoom out">−</button>
+<button type="button" id="confirm-location" disabled>Use selected location</button>
+<button type="button" class="secondary" id="cancel-location">Cancel</button></div>
+<p class="map-credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a></p>
+</div>
+<p id="location-status" role="status"></p>
 </section></div><aside><section class="summary"><h2>Order summary</h2><div id="summary-items"></div><div class="total"><span>Total</span><strong id="total">₹0.00</strong></div>
 <p class="payment-method"><strong>Cash on delivery</strong></p><button id="submit">Place order</button><p id="error" role="alert"></p>
 <button type="button" id="save-address" class="secondary" hidden>Save address and return to shop</button><p id="draft-status" role="status"></p><a href="/">Return to shop</a></section></aside></div></form>
 <section id="confirmation" hidden><h1>Order received</h1><p>Reference <strong id="reference"></strong></p><a class="button" href="/">Back to shop</a></section></main>
-<script src="/i18n.js" defer></script><script src="/checkout.js" defer></script></body></html>
+<script src="/i18n.js" defer></script><script src="/map.js" defer></script><script src="/checkout.js" defer></script></body></html>
