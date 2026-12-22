@@ -20,6 +20,22 @@ async function readRemote(key){
   return value==null?[]:JSON.parse(value);
 }
 async function saveRemote(key,value){await redis(['SET','pottas:'+key,JSON.stringify(value)])}
+async function notifySellerOnTelegram(order){
+  const {TELEGRAM_BOT_TOKEN:token,TELEGRAM_CHAT_ID:chatId}=process.env;
+  if(!token||!chatId)return;
+  try{
+    const response=await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({chat_id:chatId,text:'New order '+order.id.slice(0,8)+'. Open the seller workspace.'}),
+      signal:AbortSignal.timeout(8000)
+    });
+    const result=await response.json();
+    if(!response.ok||!result.ok)console.error('Seller Telegram alert failed. Provider status:',response.status);
+  }catch{
+    console.error('Seller Telegram alert failed. The order remains saved.');
+  }
+}
 const files=new Map([
   ['/',['index.html','text/html; charset=utf-8']],
   ['/checkout',['checkout.html','text/html; charset=utf-8']],
@@ -195,11 +211,11 @@ export function createCheckoutServer(){
             order.location={lat:point.lat,lng:point.lng};
           }
         }catch(e){return reply(res,400,{error:e.message})}
-        await change(orders=>orders.unshift(order));return reply(res,201,publicOrder(order));
+        await change(orders=>orders.unshift(order));await notifySellerOnTelegram(order);return reply(res,201,publicOrder(order));
       }
       if(req.method==='POST'&&url.pathname==='/orders'){
         let order;try{order=parseRequest(await body(req))}catch(e){return reply(res,400,{error:e.message})}
-        await change(orders=>orders.unshift(order));return reply(res,201,publicOrder(order));
+        await change(orders=>orders.unshift(order));await notifySellerOnTelegram(order);return reply(res,201,publicOrder(order));
       }
       const match=url.pathname.match(/^\/orders\/([a-f0-9-]+)(?:\/(quote|confirm))?$/);
       const accept=url.pathname.match(/^\/seller\/orders\/([a-f0-9-]+)\/accept$/);

@@ -29,3 +29,20 @@ The repository root contains `netlify.toml`. It builds from `checkout-app`, publ
 Never upload the local `data` directory or paste the token into source files. Without Upstash configured, serverless instances cannot retain orders or products reliably.
 
 The app has no seller sign-in or access restrictions. Use fictional data for previews only until the app is ready for real customer information. Netlify and Upstash free plans have usage limits.
+
+## Seller Telegram alerts
+
+1. In Telegram, message @BotFather with /newbot and follow the prompts. Keep the bot token private.
+2. Open your new bot and press Start.
+3. From the local checkout-app directory, run the following PowerShell commands to find your private chat ID.
+
+```powershell
+$env:TELEGRAM_BOT_TOKEN = Read-Host "Paste your bot token"
+node scripts/telegram-chat-id.mjs
+Remove-Item Env:TELEGRAM_BOT_TOKEN
+```
+
+4. In Netlify's production Functions environment variables, set `TELEGRAM_BOT_TOKEN` to the bot token and `TELEGRAM_CHAT_ID` to the printed chat ID.
+5. Redeploy. Place a fictional test order to check the alert.
+
+The message contains the order reference only. A failed Telegram request does not discard the saved order. Failures are logged and are not automatically retried.
