@@ -7,6 +7,19 @@ const root=path.dirname(fileURLToPath(import.meta.url));
 const orderFile=process.env.ORDERS_FILE||path.join(root,'data','orders.jsonl');
 const productFile=process.env.PRODUCTS_FILE||path.join(path.dirname(orderFile),'products.json');
 const categoryFile=process.env.CATEGORIES_FILE||path.join(path.dirname(productFile),'categories.json');
+const redisUrl=process.env.UPSTASH_REDIS_REST_URL,redisToken=process.env.UPSTASH_REDIS_REST_TOKEN;
+if(Boolean(redisUrl)!==Boolean(redisToken))throw new Error('Both Upstash Redis settings are required.');
+async function redis(command){
+  const response=await fetch(redisUrl,{method:'POST',headers:{Authorization:'Bearer '+redisToken,'Content-Type':'application/json'},body:JSON.stringify(command)});
+  const data=await response.json();
+  if(!response.ok||data.error)throw new Error('Storage is temporarily unavailable.');
+  return data.result;
+}
+async function readRemote(key){
+  const value=await redis(['GET','pottas:'+key]);
+  return value==null?[]:JSON.parse(value);
+}
+async function saveRemote(key,value){await redis(['SET','pottas:'+key,JSON.stringify(value)])}
 const files=new Map([
   ['/',['index.html','text/html; charset=utf-8']],
   ['/checkout',['checkout.html','text/html; charset=utf-8']],
@@ -50,29 +63,35 @@ function parseRequest(v){
   return {id:randomUUID(),createdAt:new Date().toISOString(),status:'requested',items,contact,address,total:null,currency:'INR'};
 }
 async function readOrders(){
+  if(redisUrl)return readRemote('orders');
   try{return (await readFile(orderFile,'utf8')).split('\n').filter(Boolean).map(line=>JSON.parse(line))}
   catch(e){if(e.code==='ENOENT')return [];throw e}
 }
 async function saveOrders(orders){
+  if(redisUrl)return saveRemote('orders',orders);
   await mkdir(path.dirname(orderFile),{recursive:true});
   const temp=orderFile+'.'+randomUUID()+'.tmp';
   await writeFile(temp,orders.map(o=>JSON.stringify(o)).join('\n')+'\n','utf8');
   await rename(temp,orderFile);
 }
 async function readProducts(){
+  if(redisUrl)return readRemote('products');
   try{return JSON.parse(await readFile(productFile,'utf8'))}
   catch(e){if(e.code==='ENOENT')return [];throw e}
 }
 async function saveProducts(products){
+  if(redisUrl)return saveRemote('products',products);
   await mkdir(path.dirname(productFile),{recursive:true});
   const temp=productFile+'.'+randomUUID()+'.tmp';
   await writeFile(temp,JSON.stringify(products,null,2),'utf8');await rename(temp,productFile);
 }
 async function readCategories(){
+  if(redisUrl)return readRemote('categories');
   try{return JSON.parse(await readFile(categoryFile,'utf8'))}
   catch(e){if(e.code==='ENOENT')return [];throw e}
 }
 async function saveCategories(categories){
+  if(redisUrl)return saveRemote('categories',categories);
   await mkdir(path.dirname(categoryFile),{recursive:true});
   const temp=categoryFile+'.'+randomUUID()+'.tmp';
   await writeFile(temp,JSON.stringify(categories,null,2),'utf8');await rename(temp,categoryFile);
@@ -112,7 +131,20 @@ async function body(req){
 export function createCheckoutServer(){
   let pending=Promise.resolve();
   const change=fn=>{
-    const operation=pending.then(async()=>{const orders=await readOrders();const result=fn(orders);await saveOrders(orders);return result});
+    const operation=pending.then(async()=>{
+      if(redisUrl){
+        for(let attempt=0;attempt<10;attempt++){
+          const previous=await redis(['GET','pottas:orders']);
+          const orders=previous==null?[]:JSON.parse(previous);
+          const result=fn(orders);
+          const script="local old=redis.call('GET',KEYS[1]); if (not old and ARGV[1]=='0') or old==ARGV[2] then redis.call('SET',KEYS[1],ARGV[3]); return 1 end return 0";
+          const saved=await redis(['EVAL',script,'1','pottas:orders',previous==null?'0':'1',previous??'',JSON.stringify(orders)]);
+          if(saved===1)return result;
+        }
+        throw new Error('Orders changed. Please try again.');
+      }
+      const orders=await readOrders();const result=fn(orders);await saveOrders(orders);return result;
+    });
     pending=operation.catch(()=>{});return operation;
   };
   return http.createServer(async(req,res)=>{

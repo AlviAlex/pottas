@@ -228,5 +228,7 @@ function drawOrders(){
   if(!visible.length)orderList.append(el('p',orders.length?'No orders match this filter.':'No orders yet.','hint'));
   for(const order of visible)orderList.append(renderOrder(order));
 }
-loadCategories();loadProducts();refreshOrders();setInterval(refreshOrders,5000);
+loadCategories();loadProducts();refreshOrders();
+setInterval(()=>{if(!document.hidden)refreshOrders()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOrders()});
 window.addEventListener('checkout-language-change',()=>{drawCategories();drawProducts();signature='';refreshOrders()});

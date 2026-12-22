@@ -1,14 +1,31 @@
-# Deploying a preview on Render
+# Free preview on Render and Upstash
 
-The repository includes a `render.yaml` file at its root. It deploys the standalone app in `checkout-app` as one Node web service with a persistent disk.
+The root `render.yaml` uses Render Free compute. Upstash Redis stores products, categories and orders outside the web service so they survive restarts. The local app still uses files when Upstash is not configured.
 
-1. Push `render.yaml` and `checkout-app` to your GitHub repository. The app's `.gitignore` excludes local data.
-2. In the Render dashboard, choose **New** → **Blueprint** and connect the GitHub repository.
-3. Review the proposed service and disk costs, then apply the Blueprint.
-4. Once the service is live, open its Render URL for the shop and append `/seller` for the seller workspace.
+## Steps
 
-The configured paid service stores orders, products and categories on the attached disk. The disk starts empty. Add products and categories from the seller workspace.
+1. Upload the updated `render.yaml` and `checkout-app` folder to the repository root. Exclude `checkout-app/data` and `node_modules`.
+2. Create a Free Redis database at https://console.upstash.com/. Copy its REST URL and REST token from the database's REST connection details.
+3. In Render, create a Blueprint from the GitHub repository. Enter the URL and token when prompted for `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
+4. Open the Render URL for the shop and append `/seller` for the seller workspace.
 
-## Important limitation
+If you already created the Render service, update its environment variables and ensure the compute plan is Free. Remove any previously configured paid disk before expecting a free deployment. Review the proposed resources before applying changes.
 
-The current seller workspace has no sign-in or access restrictions. Use only fictional information for a public preview. The app needs a production-ready seller access and data protection design before accepting real customer orders.
+## Limitations
+
+Free Render services sleep after inactivity and have usage limits. Seller orders refresh every 30 seconds while the tab is visible. Upstash has its own free-tier limits. The storage starts empty.
+
+The seller workspace currently has no sign-in or access restrictions. Use fictional information for previews only. This app is not ready to accept real customer orders publicly.
+
+# Netlify deployment
+
+The repository root contains `netlify.toml`. It builds from `checkout-app`, publishes its `public` folder and routes API requests through `checkout-app/netlify/functions/app.mjs`.
+
+1. Commit the latest project files to GitHub, including `netlify.toml`, `checkout-app/netlify/functions/app.mjs`, `checkout-app/server.mjs` and `checkout-app/public/seller.js`.
+2. Create a free Upstash Redis database. In Netlify, import the GitHub repository.
+3. In Netlify project environment variables, add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` using the database's REST connection values. Deploy again after adding them.
+4. Open the Netlify URL for the shop and append `/seller` for the seller workspace.
+
+Never upload the local `data` directory or paste the token into source files. Without Upstash configured, serverless instances cannot retain orders or products reliably.
+
+The app has no seller sign-in or access restrictions. Use fictional data for previews only until the app is ready for real customer information. Netlify and Upstash free plans have usage limits.
