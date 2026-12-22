@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Seller workspace</title><link rel="stylesheet" href="/style.css"></head>
+<body class="seller-page">
+<header><div class="header-inner"><span class="brand">Seller workspace</span><a href="/">Customer shop</a></div></header>
+<main>
+<div class="seller-heading"><div><h1>Seller workspace</h1><p class="muted">Manage items and incoming orders.</p></div></div>
+<nav class="workspace-nav" aria-label="Workspace sections">
+<a href="#orders-panel" data-panel="orders-panel">Orders <span id="new-count" class="badge">0 new</span></a>
+<a href="#products-panel" data-panel="products-panel">Products</a>
+<a href="#categories-panel" data-panel="categories-panel">Categories</a>
+</nav>
+<section id="orders-panel" class="workspace-panel">
+<div class="section-title"><h2>Orders</h2></div>
+<p class="hint">Orders refresh automatically. Route calculation shares the seller and client coordinates with the routing service.</p>
+<div class="workspace-filters" id="order-filters" aria-label="Filter orders">
+<button type="button" data-status="all">All orders</button><button type="button" data-status="new">New</button><button type="button" data-status="accepted">Accepted</button><button type="button" data-status="delivered">Delivered</button>
+</div>
+<p id="order-message" role="status"></p><div id="orders"></div>
+</section>
+<section id="products-panel" class="workspace-panel" hidden>
+<div class="section-title"><h2>Products</h2><button class="secondary" id="new-product">Add product</button></div>
+<form id="product-form" hidden><label>Product name<input name="name" required maxlength="150"></label>
+<label>Malayalam product name <span>Optional</span><input name="nameMl" lang="ml" maxlength="150"></label>
+<label>Category<select name="categoryId" required></select></label>
+<label class="check"><input name="usePacketSize" type="checkbox"> Specify items per packet</label>
+<label id="packet-size-field" hidden>Items per packet<input name="packetSize" type="number" min="1" max="1000000" step="1" disabled></label>
+<label>Rate per packet (₹)<input name="rate" type="number" min="0" max="1000000" step=".01" required></label>
+<label class="check"><input name="available" type="checkbox"> Available</label>
+<div class="actions"><button>Save product</button><button type="button" class="secondary" id="cancel-product">Cancel</button></div></form>
+<div class="workspace-tools"><label>Search products<input id="product-search" type="search"></label>
+<label>Filter by category<select id="product-category-filter"><option value="">All categories</option></select></label></div>
+<p id="product-message" role="status"></p><div id="product-list"></div>
+</section>
+<section id="categories-panel" class="workspace-panel" hidden>
+<div class="section-title"><h2>Categories</h2><button class="secondary" id="new-category">Add category</button></div>
+<form id="category-form" hidden><label>Category name<input name="name" required maxlength="100"></label>
+<label>Malayalam category name <span>Optional</span><input name="nameMl" lang="ml" maxlength="100"></label>
+<label>Category image URL <span>Optional</span><input name="image" type="url" maxlength="1000" placeholder="https://"></label>
+<div class="actions"><button>Save category</button><button type="button" class="secondary" id="cancel-category">Cancel</button></div></form>
+<p id="category-message" role="status"></p><div id="category-list"></div>
+</section>
+</main><script src="/i18n.js" defer></script><script src="/map.js" defer></script><script src="/seller.js" defer></script></body></html>

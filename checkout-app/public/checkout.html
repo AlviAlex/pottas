@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checkout</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><div class="header-inner"><a class="brand" href="/">Shop</a><a href="/">Back to shop</a></div></header>
+<main><div class="intro"><h1>Checkout</h1><p>Enter your contact and delivery details.</p></div>
+<form id="checkout"><div class="layout"><div class="fields">
+<section><h2>Contact</h2><label>Full name<input name="name" autocomplete="name" required maxlength="150"></label>
+<div class="two"><label>Phone<div class="phone-field"><span aria-hidden="true">+91</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required maxlength="20"></div></label><label>Email <span>Optional</span><input name="email" type="email" autocomplete="email" maxlength="254"></label></div>
+<p class="hint">Enter a 10-digit Indian phone number.</p></section>
+<section><h2>Delivery address</h2><label>Building number and street<input name="line1" autocomplete="address-line1" required maxlength="200"></label>
+<label>Address line 2 <span>Optional</span><input name="line2" autocomplete="address-line2" maxlength="200"></label>
+<label>City / town<input name="city" autocomplete="address-level2" required maxlength="100"></label>
+<label>Postal code <span>Optional</span><input name="postalCode" autocomplete="postal-code" maxlength="20"></label>
+<label>Landmark <span>Optional</span><input name="landmark" maxlength="200"></label>
+<label>Further instructions <span>Optional</span><textarea name="instructions" maxlength="1000" rows="3"></textarea></label>
+<button type="button" class="secondary" id="locate">Use my device location</button><p class="hint">If you choose this, your coordinates are shared with the seller when you submit. Address entry is still required.</p><p id="location-status" role="status"></p>
+</section></div><aside><section class="summary"><h2>Order summary</h2><div id="summary-items"></div><div class="total"><span>Total</span><strong id="total">₹0.00</strong></div>
+<p class="payment-method"><strong>Cash on delivery</strong></p><button id="submit">Place order</button><p id="error" role="alert"></p>
+<button type="button" id="save-address" class="secondary" hidden>Save address and return to shop</button><p id="draft-status" role="status"></p><a href="/">Return to shop</a></section></aside></div></form>
+<section id="confirmation" hidden><h1>Order received</h1><p>Reference <strong id="reference"></strong></p><a class="button" href="/">Back to shop</a></section></main>
+<script src="/i18n.js" defer></script><script src="/checkout.js" defer></script></body></html>
