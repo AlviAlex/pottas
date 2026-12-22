@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: pottas-shop
+    runtime: node
+    plan: starter
+    rootDir: checkout-app
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: ORDERS_FILE
+        value: /var/data/orders.jsonl
+      - key: PRODUCTS_FILE
+        value: /var/data/products.json
+      - key: CATEGORIES_FILE
+        value: /var/data/categories.json
+    disk:
+      name: shop-data
+      mountPath: /var/data
+      sizeGB: 1
